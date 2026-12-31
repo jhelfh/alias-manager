@@ -94,9 +94,9 @@ The integration block does nothing if the package is removed.
 | Platform | Terminal | Status |
 |----------|----------|--------|
 | Ubuntu 26.04 LTS amd64 | Ptyxis | verified (package removal checked in CI only) |
-| Ubuntu 24.04 LTS amd64 | GNOME Terminal | not verified |
+| Ubuntu 24.04 LTS amd64 | GNOME Terminal (via gnome-terminal.wrapper) | verified |
 | Ubuntu 26.04 | VS Code (Snap) integrated terminal | verified |
-| Ubuntu 24.04 | VS Code (Snap) integrated terminal | not verified |
+| Ubuntu 24.04 | VS Code (Snap) integrated terminal | verified |
 | Ubuntu 24.04 / 26.04 | Konsole, Kitty, Alacritty, xterm | adapter included, not verified |
 | Other distributions, ARM, zsh, fish | | planned |
 
