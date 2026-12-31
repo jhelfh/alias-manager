@@ -10,7 +10,7 @@ Alias Manager ${version}
 Pick the package for your Ubuntu version:
 
 \`\`\`bash
-sudo apt install ./alias-manager_${version}~ubuntuXX.04_amd64.deb
+sudo apt install ./alias-manager_${version}_ubuntuXX.04_amd64.deb
 alias-manager
 \`\`\`
 

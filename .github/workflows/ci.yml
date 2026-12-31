@@ -40,7 +40,7 @@ jobs:
           chown -R builder:builder .
           su builder -c "GOTOOLCHAIN=local make test"
       - name: Build package
-        run: make deb SUFFIX=~ubuntu${{ matrix.ubuntu }}
+        run: make deb SUFFIX=_ubuntu${{ matrix.ubuntu }}
       - name: Inspect package
         run: |
           dpkg-deb -I dist/*.deb
