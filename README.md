@@ -42,7 +42,7 @@ More screens: [docs/screens.md](docs/screens.md).
 Download the `.deb` for your Ubuntu version from [Releases](../../releases) and run:
 
 ```bash
-sudo apt install ./alias-manager_<version>_amd64.deb
+sudo apt install ./alias-manager_<version>~ubuntu26.04_amd64.deb   # or ~ubuntu24.04
 alias-manager
 ```
 
@@ -113,10 +113,12 @@ Your aliases in `~/.config/alias-manager` are kept. The `~/.bashrc` block stays 
 
 ```bash
 make test
-make deb
+make deb SUFFIX=~ubuntu26.04
 ```
 
-Requires Go 1.22+.
+Requires Go 1.22+, make and dpkg-dev. The binary is static (`CGO_ENABLED=0`), the package depends only on `bash`. The version comes from the `VERSION` file.
+
+CI builds, tests and installs the package in clean `ubuntu:24.04` and `ubuntu:26.04` containers on every push. Pushing a tag `v<VERSION>` creates a draft release with both packages and `SHA256SUMS`.
 
 ## License
 

@@ -1,0 +1,13 @@
+Package: alias-manager
+Version: @VERSION@
+Architecture: @ARCH@
+Maintainer: reiethereal
+Installed-Size: @SIZE@
+Depends: bash (>= 5.1)
+Section: utils
+Priority: optional
+Homepage: https://github.com/jhelfh/alias-manager
+Description: terminal UI for managing Bash aliases
+ Alias Manager lets you view, add, edit, rename and delete Bash aliases
+ from a green terminal menu. It opens in your existing terminal emulator
+ and updates aliases in open Bash sessions on the next prompt.

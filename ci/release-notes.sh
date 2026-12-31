@@ -1,0 +1,37 @@
+#!/bin/bash
+set -euo pipefail
+dir=$1
+version=$(cat VERSION)
+cat <<NOTES
+Alias Manager ${version}
+
+## Install
+
+Pick the package for your Ubuntu version:
+
+\`\`\`bash
+sudo apt install ./alias-manager_${version}~ubuntuXX.04_amd64.deb
+alias-manager
+\`\`\`
+
+## Packages
+
+| File | SHA256 |
+|------|--------|
+NOTES
+while read -r sum file; do
+    printf '| `%s` | `%s` |\n' "$file" "$sum"
+done < "$dir/SHA256SUMS"
+cat <<'NOTES'
+
+## Platforms
+
+| Platform | Automated (CI) | Manual check |
+|----------|----------------|--------------|
+| Ubuntu 26.04 LTS amd64 | build, tests, install in clean container | not verified |
+| Ubuntu 24.04 LTS amd64 | build, tests, install in clean container | not verified |
+| VS Code (Snap) integrated terminal | env cleanup unit tests | not verified |
+| Other distributions, ARM, zsh, fish | | planned |
+
+A platform is listed as supported only after a manual test on a clean desktop install.
+NOTES
