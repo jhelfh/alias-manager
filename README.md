@@ -1,6 +1,12 @@
 # Alias Manager
 
-A terminal UI for managing Bash aliases on Ubuntu. View, add, edit, rename and delete aliases from a green hacker-style terminal menu. Changes show up in every open Bash session on the next prompt.
+[![ci](https://github.com/jhelfh/alias-manager/actions/workflows/ci.yml/badge.svg)](https://github.com/jhelfh/alias-manager/actions/workflows/ci.yml)
+[![release](https://img.shields.io/github/v/release/jhelfh/alias-manager)](https://github.com/jhelfh/alias-manager/releases/latest)
+[![license](https://img.shields.io/github/license/jhelfh/alias-manager)](LICENSE)
+
+> Manage your Bash aliases from a green terminal menu. No more editing `.bashrc` by hand.
+
+Alias Manager is a small terminal UI for Ubuntu. Add, edit, rename, delete and search aliases, and they appear in every open Bash session on the next prompt. It runs in a separate window of the terminal you already use, stores data safely, and ships as a single `.deb` with no dependencies besides Bash.
 
 ```
     _    _     ___    _    ____
@@ -37,16 +43,31 @@ More screens: [docs/screens.md](docs/screens.md).
 - Your existing aliases with the same name are restored when a managed alias is deleted
 - Commands are escaped for Bash and never executed during export
 
-## Install
+## Quick start
 
-Download the `.deb` for your Ubuntu version from [Releases](../../releases) and run:
+Ubuntu 26.04:
 
 ```bash
-sudo apt install ./alias-manager_<version>_ubuntu26.04_amd64.deb   # or _ubuntu24.04
+cd ~/Downloads
+wget https://github.com/jhelfh/alias-manager/releases/download/v0.1.0/alias-manager_0.1.0_ubuntu26.04_amd64.deb
+wget https://github.com/jhelfh/alias-manager/releases/download/v0.1.0/SHA256SUMS
+sha256sum --ignore-missing -c SHA256SUMS
+sudo apt install ./alias-manager_0.1.0_ubuntu26.04_amd64.deb
 alias-manager
 ```
 
-On first run you are asked once whether to enable Bash integration.
+Ubuntu 24.04: same commands with `ubuntu24.04` in the file name.
+
+On first run you are asked once whether to enable Bash integration. Answer `y`, open a new terminal, and your aliases are live.
+
+All versions: [Releases](https://github.com/jhelfh/alias-manager/releases).
+
+## How it works
+
+1. Aliases are stored in `~/.config/alias-manager/aliases.json`.
+2. Every change regenerates `aliases.bash` and bumps a `generation` counter.
+3. A small hook in `PROMPT_COMMAND` reads the counter with a Bash builtin before each prompt. Only when it changes does the hook load the new aliases, so there is no extra process per prompt.
+4. A broken or missing export never touches your current aliases.
 
 ## Usage
 
