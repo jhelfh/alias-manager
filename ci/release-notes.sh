@@ -28,9 +28,9 @@ cat <<'NOTES'
 
 | Platform | Automated (CI) | Manual check |
 |----------|----------------|--------------|
-| Ubuntu 26.04 LTS amd64 | build, tests, install in clean container | not verified |
+| Ubuntu 26.04 LTS amd64 (Ptyxis, VS Code Snap terminal) | build, tests, install in clean container | verified, package removal checked in CI only |
 | Ubuntu 24.04 LTS amd64 | build, tests, install in clean container | not verified |
-| VS Code (Snap) integrated terminal | env cleanup unit tests | not verified |
+| Ubuntu 24.04 VS Code (Snap) integrated terminal | env cleanup unit tests | not verified |
 | Other distributions, ARM, zsh, fish | | planned |
 
 A platform is listed as supported only after a manual test on a clean desktop install.
