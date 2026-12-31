@@ -203,7 +203,7 @@ func TestExportInBashDoesNotExecute(t *testing.T) {
 		{"a5", `printf "%s\n" "${PATH//:/$'\n'}"`},
 		{"a6", "echo '; touch " + marker + "; '"},
 	}
-	script := Export(list) + `for n in "${__alias_manager_names[@]}"; do printf '%s\0%s\0' "$n" "${BASH_ALIASES[$n]}"; done; [[ $__alias_manager_export_complete == 1 ]] || exit 3`
+	script := Export(list) + `printf '%s\0' "${__alias_manager_export[@]}"; [[ $__alias_manager_export_complete == 1 ]] || exit 3`
 	out, err := exec.Command(bash, "--norc", "--noprofile", "-c", script).Output()
 	if err != nil {
 		t.Fatalf("bash: %v", err)

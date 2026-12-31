@@ -10,19 +10,14 @@ func Quote(s string) string {
 
 func Export(list []Alias) string {
 	var b strings.Builder
-	b.WriteString("__alias_manager_names=(")
-	for i, a := range list {
-		if i > 0 {
-			b.WriteByte(' ')
-		}
-		b.WriteString(Quote(a.Name))
-	}
-	b.WriteString(")\n")
+	b.WriteString("__alias_manager_export=(\n")
 	for _, a := range list {
-		b.WriteString("alias -- ")
-		b.WriteString(Quote(a.Name + "=" + a.Command))
+		b.WriteString(Quote(a.Name))
+		b.WriteByte(' ')
+		b.WriteString(Quote(a.Command))
 		b.WriteByte('\n')
 	}
+	b.WriteString(")\n")
 	b.WriteString(ExportSentinel)
 	b.WriteByte('\n')
 	return b.String()

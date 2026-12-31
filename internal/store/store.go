@@ -193,6 +193,10 @@ func (s *Store) lock() (func(), error) {
 }
 
 func writeAtomic(path string, data []byte) error {
+	return WriteAtomic(path, data, 0o600)
+}
+
+func WriteAtomic(path string, data []byte, perm os.FileMode) error {
 	dir := filepath.Dir(path)
 	tmp, err := os.CreateTemp(dir, "."+filepath.Base(path)+".tmp-*")
 	if err != nil {
@@ -206,7 +210,7 @@ func writeAtomic(path string, data []byte) error {
 			os.Remove(name)
 		}
 	}()
-	if err := tmp.Chmod(0o600); err != nil {
+	if err := tmp.Chmod(perm); err != nil {
 		return err
 	}
 	if _, err := tmp.Write(data); err != nil {
