@@ -15,7 +15,7 @@ version:
 	@echo $(VERSION)
 
 build:
-	CGO_ENABLED=0 $(GO) build -trimpath -ldflags "$(LDFLAGS)" -o $(BUILD)/alias-manager ./cmd/alias-manager
+	CGO_ENABLED=0 $(GO) build -trimpath -buildvcs=false -ldflags "$(LDFLAGS)" -o $(BUILD)/alias-manager ./cmd/alias-manager
 
 test:
 	$(GO) vet ./...
