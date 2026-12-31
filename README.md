@@ -1,33 +1,29 @@
 # Alias Manager
 
-A terminal UI for managing Bash aliases on Ubuntu. View, add, edit, rename and delete aliases from a green hacker-style menu. Changes show up in every open Bash session on the next prompt.
+A terminal UI for managing Bash aliases on Ubuntu. View, add, edit, rename and delete aliases from a green hacker-style terminal menu. Changes show up in every open Bash session on the next prompt.
 
 ```
-╔══════════════════════════════════════════════════════════════════╗
-║                                                                  ║
-║                █████╗ ██╗     ██╗ █████╗ ███████╗                ║
-║               ██╔══██╗██║     ██║██╔══██╗██╔════╝                ║
-║               ███████║██║     ██║███████║███████╗                ║
-║               ██╔══██║██║     ██║██╔══██║╚════██║                ║
-║               ██║  ██║███████╗██║██║  ██║███████║                ║
-║               ╚═╝  ╚═╝╚══════╝╚═╝╚═╝  ╚═╝╚══════╝                ║
-║                       M  A  N  A  G  E  R                        ║
-║   v0.1.0                                    bash alias control   ║
-╟──────────────────────────────────────────────────────────────────╢
-║  NAME        COMMAND                                  13 aliases ║
-║                                                                  ║
-║    biggest   du -h --max-depth=1 . | sort -h                     ║
-║    c         clear                                               ║
-║    dw        cd ~/Downloads                                      ║
-║  ▶ ll        ls -la                                              ║
-║    proj      cd ~/Projects                                       ║
-║    update    sudo apt update && sudo apt upgrade                 ║
-║    vpn       windscribe-cli connect                              ║
-║                                                                  ║
-╟──────────────────────────────────────────────────────────────────╢
-║  [a]dd [e]dit [r]ename [d]elete [/]search [q]uit                 ║
-╚══════════════════════════════════════════════════════════════════╝
-  // made by reiethereal
+    _    _     ___    _    ____
+   / \  | |   |_ _|  / \  / ___|
+  / _ \ | |    | |  / _ \ \___ \
+ / ___ \| |___ | | / ___ \ ___) |
+/_/   \_\_____|___/_/   \_\____/
+          M A N A G E R
+v0.1.0                                       made by reiethereal
+
+YOUR ALIASES                                           8 aliases
+----------------------------------------------------------------
+  01  am         alias-manager
+  02  biggest    du -h --max-depth=1 . | sort -h
+> 03  dw         cd ~/Downloads
+  04  ll         ls -la
+  05  proj       cd ~/Projects
+  06  update     sudo apt update && sudo apt upgrade
+----------------------------------------------------------------
+
+[a] add  [e] edit  [r] rename  [d] delete  [/] search  [q] quit
+
+alias-manager > │
 ```
 
 More screens: [docs/screens.md](docs/screens.md).
@@ -61,7 +57,8 @@ alias-manager --here   # run in the current terminal (SSH, TTY, fallback)
 
 | Key | Action |
 |-----|--------|
-| `↑` `↓` | move |
+| `↑` `↓` / `j` `k` | move |
+| `Enter` | edit selected |
 | `a` | add |
 | `e` | edit command |
 | `r` | rename |

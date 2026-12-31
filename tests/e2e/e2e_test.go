@@ -158,7 +158,7 @@ func TestFullSession(t *testing.T) {
 	s.send("y")
 	s.waitFor("Bash integration enabled")
 	s.send(" ")
-	s.waitFor("[a]dd")
+	s.waitFor("[a] add")
 	s.send("a")
 	s.waitFor("ADD ALIAS")
 	s.send("gs\tgit status\r")
@@ -186,7 +186,7 @@ func TestFullSession(t *testing.T) {
 	}
 
 	s = start(t, home, "--here")
-	s.waitFor("1 aliases")
+	s.waitFor("1 alias")
 	if strings.Contains(s.output(), "Enable Bash integration?") {
 		t.Fatal("first run asked twice")
 	}
@@ -210,7 +210,7 @@ func TestOtherShellPicksUpChanges(t *testing.T) {
 	time.Sleep(200 * time.Millisecond)
 
 	s := start(t, home, "--here")
-	s.waitFor("[a]dd")
+	s.waitFor("[a] add")
 	s.send("a")
 	s.send("hi\techo hello from manager\r")
 	s.waitFor("alias hi added")

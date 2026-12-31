@@ -1,117 +1,78 @@
 # Screens
 
-Green text on the terminal profile background. Errors are red. The cursor is a vertical bar blinking every 500 ms.
+Green text on the terminal profile background. Errors are red. The cursor is a vertical bar blinking every 500 ms. When the window is smaller than 50x26 the logo collapses into one line.
 
 ## Main list
 
 ```
-╔══════════════════════════════════════════════════════════════════╗
-║                                                                  ║
-║                █████╗ ██╗     ██╗ █████╗ ███████╗                ║
-║               ██╔══██╗██║     ██║██╔══██╗██╔════╝                ║
-║               ███████║██║     ██║███████║███████╗                ║
-║               ██╔══██║██║     ██║██╔══██║╚════██║                ║
-║               ██║  ██║███████╗██║██║  ██║███████║                ║
-║               ╚═╝  ╚═╝╚══════╝╚═╝╚═╝  ╚═╝╚══════╝                ║
-║                       M  A  N  A  G  E  R                        ║
-║   v0.1.0                                    bash alias control   ║
-╟──────────────────────────────────────────────────────────────────╢
-║  NAME        COMMAND                                  13 aliases ║
-║                                                                  ║
-║    biggest   du -h --max-depth=1 . | sort -h                     ║
-║    c         clear                                               ║
-║    dw        cd ~/Downloads                                      ║
-║  ▶ ll        ls -la                                              ║
-║    proj      cd ~/Projects                                       ║
-║    update    sudo apt update && sudo apt upgrade                 ║
-║    vpn       windscribe-cli connect                              ║
-║                                                                  ║
-╟──────────────────────────────────────────────────────────────────╢
-║  [a]dd [e]dit [r]ename [d]elete [/]search [q]uit                 ║
-╚══════════════════════════════════════════════════════════════════╝
-  // made by reiethereal
+    _    _     ___    _    ____
+   / \  | |   |_ _|  / \  / ___|
+  / _ \ | |    | |  / _ \ \___ \
+ / ___ \| |___ | | / ___ \ ___) |
+/_/   \_\_____|___/_/   \_\____/
+          M A N A G E R
+v0.1.0                                       made by reiethereal
+
+YOUR ALIASES                                           8 aliases
+----------------------------------------------------------------
+  01  am         alias-manager
+  02  biggest    du -h --max-depth=1 . | sort -h
+> 03  dw         cd ~/Downloads
+  04  ll         ls -la
+  05  proj       cd ~/Projects
+  06  update     sudo apt update && sudo apt upgrade
+----------------------------------------------------------------
+
+[a] add  [e] edit  [r] rename  [d] delete  [/] search  [q] quit
+
+alias-manager > │
 ```
 
 ## Add
 
 ```
-╔══════════════════════════════════════════════════════════════════╗
-║                                                                  ║
-║                █████╗ ██╗     ██╗ █████╗ ███████╗                ║
-║               ██╔══██╗██║     ██║██╔══██╗██╔════╝                ║
-║               ███████║██║     ██║███████║███████╗                ║
-║               ██╔══██║██║     ██║██╔══██║╚════██║                ║
-║               ██║  ██║███████╗██║██║  ██║███████║                ║
-║               ╚═╝  ╚═╝╚══════╝╚═╝╚═╝  ╚═╝╚══════╝                ║
-║                       M  A  N  A  G  E  R                        ║
-║   v0.1.0                                    bash alias control   ║
-╟──────────────────────────────────────────────────────────────────╢
-║  ┌─ ADD ALIAS ──────────────────────────────────────────────┐    ║
-║  │  name     ▸ gs│                                          │    ║
-║  │  command  ▸ git status                                   │    ║
-║  └──────────────────────────────────────────────────────────┘    ║
-╟──────────────────────────────────────────────────────────────────╢
-║  [tab] next field   [enter] save   [esc] cancel                  ║
-╚══════════════════════════════════════════════════════════════════╝
-  // made by reiethereal
+ADD ALIAS
+----------------------------------------------------------------
+name     > gs│
+command  > git status
+
+name: letters, digits and _ - . @ + : , % ^
+command: any single line, stored as typed
+----------------------------------------------------------------
+
+[tab] next  [enter] save  [esc] cancel
+
+alias-manager > editing
 ```
 
 ## Delete
 
 ```
-╔══════════════════════════════════════════════════════════════════╗
-║                                                                  ║
-║                █████╗ ██╗     ██╗ █████╗ ███████╗                ║
-║               ██╔══██╗██║     ██║██╔══██╗██╔════╝                ║
-║               ███████║██║     ██║███████║███████╗                ║
-║               ██╔══██║██║     ██║██╔══██║╚════██║                ║
-║               ██║  ██║███████╗██║██║  ██║███████║                ║
-║               ╚═╝  ╚═╝╚══════╝╚═╝╚═╝  ╚═╝╚══════╝                ║
-║                       M  A  N  A  G  E  R                        ║
-║   v0.1.0                                    bash alias control   ║
-╟──────────────────────────────────────────────────────────────────╢
-║  ┌─ DELETE ALIAS ───────────────────────────────────────────┐    ║
-║  │  ll  ──▶  ls -la                                         │    ║
-║  │                                                          │    ║
-║  │  Delete this alias? [y/N] │                              │    ║
-║  └──────────────────────────────────────────────────────────┘    ║
-╟──────────────────────────────────────────────────────────────────╢
-║  [y] delete   [n] cancel                                         ║
-╚══════════════════════════════════════════════════════════════════╝
-  // made by reiethereal
+DELETE ALIAS
+----------------------------------------------------------------
+ll  ->  ls -la
+
+Delete this alias? [y/N]
 ```
 
 ## Error (red)
 
 ```
-║  ✖ ERROR: invalid alias name "g s"                               ║
-║    allowed: letters, digits, _ - . @ + :                         ║
+✖ ERROR: invalid alias name "g s": allowed letters, digits and _ - . @ + : , % ^
 ```
 
 ## First run
 
 ```
-╔══════════════════════════════════════════════════════════════════╗
-║                                                                  ║
-║                █████╗ ██╗     ██╗ █████╗ ███████╗                ║
-║               ██╔══██╗██║     ██║██╔══██╗██╔════╝                ║
-║               ███████║██║     ██║███████║███████╗                ║
-║               ██╔══██║██║     ██║██╔══██║╚════██║                ║
-║               ██║  ██║███████╗██║██║  ██║███████║                ║
-║               ╚═╝  ╚═╝╚══════╝╚═╝╚═╝  ╚═╝╚══════╝                ║
-║                       M  A  N  A  G  E  R                        ║
-║   v0.1.0                                    bash alias control   ║
-╟──────────────────────────────────────────────────────────────────╢
-║  FIRST RUN // BASH INTEGRATION                                   ║
-║                                                                  ║
-║  Enable Bash integration?                                        ║
-║                                                                  ║
-║  ▸ a marked block is added to ~/.bashrc                          ║
-║  ▸ backup first: ~/.bashrc.alias-manager-backup.<time>           ║
-║  ▸ aliases appear in all open Bash sessions                      ║
-║                                                                  ║
-╟──────────────────────────────────────────────────────────────────╢
-║  [y] enable   [n] skip   │                                       ║
-╚══════════════════════════════════════════════════════════════════╝
-  // made by reiethereal
+FIRST RUN // BASH INTEGRATION
+----------------------------------------------------------------
+Enable Bash integration?
+
+> a marked block is added to ~/.bashrc
+> a backup of ~/.bashrc is saved first
+> aliases appear in open Bash sessions on the next prompt
+> without it aliases are stored but not loaded into Bash
+----------------------------------------------------------------
+
+[y] enable  [n] skip
 ```

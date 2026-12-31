@@ -41,22 +41,21 @@ func modes(t *testing.T) map[string]*Model {
 	return out
 }
 
-func TestFramesAreRectangular(t *testing.T) {
+func TestFramesFitTerminal(t *testing.T) {
 	for name, m := range modes(t) {
-		for _, size := range [][2]int{{80, 24}, {120, 40}, {68, 30}, {50, 20}, {30, 10}, {10, 5}, {200, 60}} {
+		for _, size := range [][2]int{{80, 24}, {120, 40}, {68, 30}, {50, 20}, {30, 16}, {24, 16}, {200, 60}} {
 			f := m.Render(size[0], size[1])
 			lines := f.Plain()
-			want := width(lines[0])
-			for i, l := range lines[:len(lines)-1] {
-				if width(l) != want {
-					t.Errorf("%s %v line %d width %d want %d: %q", name, size, i, width(l), want, l)
+			for i, l := range lines {
+				if width(l) > size[0] {
+					t.Errorf("%s %v line %d width %d: %q", name, size, i, width(l), l)
 				}
 			}
-			if want > size[0] && size[0] >= minWidth+2 {
-				t.Errorf("%s %v: frame %d wider than terminal", name, size, want)
-			}
-			if size[1] >= 20 && len(lines) > size[1] {
+			if len(lines) > size[1] {
 				t.Errorf("%s %v: %d lines taller than terminal", name, size, len(lines))
+			}
+			if f.CursorRow > len(lines) {
+				t.Errorf("%s %v: cursor outside frame", name, size)
 			}
 		}
 	}
@@ -64,11 +63,11 @@ func TestFramesAreRectangular(t *testing.T) {
 
 func TestFullLogoOnlyWhenRoomy(t *testing.T) {
 	f := newFixture(t, true)
-	if !strings.Contains(strings.Join(f.m.Render(80, 32).Plain(), "\n"), "█████╗") {
+	if !strings.Contains(strings.Join(f.m.Render(80, 32).Plain(), "\n"), "/ _ \\ |") {
 		t.Fatal("no logo on large terminal")
 	}
 	small := strings.Join(f.m.Render(80, 24).Plain(), "\n")
-	if strings.Contains(small, "█████╗") || !strings.Contains(small, "ALIAS MANAGER v0.1.0") {
+	if strings.Contains(small, "/ _ \\ |") || !strings.Contains(small, "ALIAS MANAGER v0.1.0") {
 		t.Fatal(small)
 	}
 }

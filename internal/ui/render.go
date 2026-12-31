@@ -9,21 +9,22 @@ import (
 )
 
 const (
-	fullWidth  = 66
-	fullRows   = 30
-	minWidth   = 30
-	prompt     = "root@alias-manager:~$ "
-	signature  = "  // made by reiethereal"
+	maxWidth   = 64
+	minWidth   = 20
+	fullRows   = 26
+	fullCols   = 50
+	margin     = "  "
+	prompt     = "alias-manager > "
+	signature  = "made by reiethereal"
 	maxNameCol = 18
 )
 
 var logo = []string{
-	" █████╗ ██╗     ██╗ █████╗ ███████╗",
-	"██╔══██╗██║     ██║██╔══██╗██╔════╝",
-	"███████║██║     ██║███████║███████╗",
-	"██╔══██║██║     ██║██╔══██║╚════██║",
-	"██║  ██║███████╗██║██║  ██║███████║",
-	"╚═╝  ╚═╝╚══════╝╚═╝╚═╝  ╚═╝╚══════╝",
+	`    _    _     ___    _    ____  `,
+	`   / \  | |   |_ _|  / \  / ___| `,
+	`  / _ \ | |    | |  / _ \ \___ \ `,
+	` / ___ \| |___ | | / ___ \ ___) |`,
+	`/_/   \_\_____|___/_/   \_\____/ `,
 }
 
 type Frame struct {
@@ -86,42 +87,74 @@ func center(s string, n int) string {
 	return strings.Repeat(" ", p) + s
 }
 
+type seg struct {
+	color string
+	text  string
+}
+
 type builder struct {
-	inner int
+	w     int
 	lines []string
 	crow  int
 	ccol  int
 }
 
-func (b *builder) content() int {
-	return b.inner - 2
-}
-
-func (b *builder) border(l, fill, r string) {
-	b.lines = append(b.lines, t.Dim+l+strings.Repeat(fill, b.inner)+r+t.Reset)
+func (b *builder) segs(parts ...seg) {
+	var out strings.Builder
+	out.WriteString(margin)
+	left := b.w
+	for _, p := range parts {
+		if left <= 0 {
+			break
+		}
+		text := p.text
+		if width(text) > left {
+			text = cut(text, left)
+		}
+		left -= width(text)
+		if p.color != "" {
+			out.WriteString(p.color + text + t.Reset)
+		} else {
+			out.WriteString(text)
+		}
+	}
+	b.lines = append(b.lines, strings.TrimRight(out.String(), " "))
 }
 
 func (b *builder) row(color, text string) {
-	b.lines = append(b.lines, t.Dim+"║ "+t.Reset+color+pad(cut(text, b.content()), b.content())+t.Reset+t.Dim+" ║"+t.Reset)
+	b.segs(seg{color, text})
+}
+
+func (b *builder) blank() {
+	b.lines = append(b.lines, "")
+}
+
+func (b *builder) sep() {
+	b.row(t.Dim, strings.Repeat("-", b.w))
 }
 
 func (b *builder) cursorAt(col int) {
 	b.crow = len(b.lines)
-	b.ccol = col + 3
+	b.ccol = width(margin) + col + 1
+}
+
+func (b *builder) fill(height, used int) {
+	for ; used < height; used++ {
+		b.blank()
+	}
 }
 
 func (m *Model) Render(cols, rows int) Frame {
-	inner := cols - 2
-	if inner > fullWidth {
-		inner = fullWidth
+	w := cols - 2*width(margin)
+	if w > maxWidth {
+		w = maxWidth
 	}
-	if inner < minWidth {
-		inner = minWidth
+	if w < minWidth {
+		w = minWidth
 	}
-	b := &builder{inner: inner, crow: -1}
-	full := inner == fullWidth && rows >= fullRows
-	m.header(b, full)
-	body := rows - len(b.lines) - 7
+	b := &builder{w: w, crow: -1}
+	m.header(b, rows >= fullRows && cols >= fullCols)
+	body := rows - len(b.lines) - 5
 	if body < 3 {
 		body = 3
 	}
@@ -137,21 +170,18 @@ func (m *Model) Render(cols, rows int) Frame {
 	default:
 		m.listBody(b, body)
 	}
-	b.border("╟", "─", "╢")
-	if m.message != "" {
-		if m.isError && m.mode != modeInfo {
-			b.row(t.Red, "✖ ERROR: "+m.message)
-		} else {
-			b.row(t.Bright, m.message)
-		}
-	} else {
-		b.row("", "")
+	b.sep()
+	switch {
+	case m.message == "":
+		b.blank()
+	case m.isError && m.mode != modeInfo:
+		b.row(t.Red, "✖ ERROR: "+m.message)
+	default:
+		b.row(t.Bright, m.message)
 	}
-	m.promptRow(b)
-	b.border("╟", "─", "╢")
 	b.row(t.Green, m.keys())
-	b.border("╚", "═", "╝")
-	b.lines = append(b.lines, t.Dim+signature+t.Reset)
+	b.blank()
+	m.promptRow(b)
 	row := 0
 	if b.crow >= 0 {
 		row = b.crow + 1
@@ -160,24 +190,24 @@ func (m *Model) Render(cols, rows int) Frame {
 }
 
 func (m *Model) header(b *builder, full bool) {
-	b.border("╔", "═", "╗")
+	ver := "v" + m.cfg.Version
 	if full {
-		b.row("", "")
+		b.blank()
 		for _, l := range logo {
-			b.row(t.Bright, center(l, b.content()))
+			b.row(t.Bright, l)
 		}
-		b.row(t.Bright, center("M  A  N  A  G  E  R", b.content()))
-		right := "bash alias control  "
-		b.row(t.Dim, pad("  v"+m.cfg.Version, b.content()-width(right))+right)
-	} else {
-		left := " ALIAS MANAGER v" + m.cfg.Version
-		right := "bash alias control "
-		if width(left)+width(right) > b.content() {
-			right = ""
-		}
-		b.row(t.Bright, pad(left, b.content()-width(right))+right)
+		b.row(t.Bright, center("M A N A G E R", width(logo[0])))
+		b.segs(seg{t.Green, pad(ver, b.w-width(signature))}, seg{t.Dim, signature})
+		b.blank()
+		return
 	}
-	b.border("╟", "─", "╢")
+	title := "ALIAS MANAGER " + ver
+	if width(title)+width(signature)+2 <= b.w {
+		b.segs(seg{t.Bright, pad(title, b.w-width(signature))}, seg{t.Dim, signature})
+	} else {
+		b.row(t.Bright, title)
+	}
+	b.blank()
 }
 
 func (m *Model) nameWidth() int {
@@ -190,31 +220,40 @@ func (m *Model) nameWidth() int {
 	if w > maxNameCol {
 		w = maxNameCol
 	}
-	return w + 2
+	return w + 3
+}
+
+func plural(n int) string {
+	if n == 1 {
+		return "1 alias"
+	}
+	return strconv.Itoa(n) + " aliases"
+}
+
+func (m *Model) titled(b *builder, title, right string) {
+	b.segs(seg{t.Bright, pad(title, b.w-width(right))}, seg{t.Dim, right})
+	b.sep()
 }
 
 func (m *Model) listBody(b *builder, height int) {
 	if m.fatal != nil {
-		b.row(t.Red, " ✖ CANNOT LOAD ALIASES")
-		for _, l := range wrap(describe(m.fatal), b.content()-2) {
-			b.row(t.Red, " "+l)
+		m.titled(b, "CANNOT LOAD ALIASES", "")
+		lines := wrap(describe(m.fatal), b.w)
+		for _, l := range lines {
+			b.row(t.Red, l)
 		}
-		b.row("", "")
-		b.row(t.Green, " Fix or move the file, then start again.")
-		for i := len(wrap(describe(m.fatal), b.content()-2)) + 3; i < height; i++ {
-			b.row("", "")
-		}
+		b.blank()
+		b.row(t.Green, "Fix or move the file, then start again.")
+		b.fill(height, len(lines)+4)
 		return
 	}
 	v := m.visible()
-	nw := m.nameWidth()
-	count := strconv.Itoa(len(m.aliases)) + " aliases"
+	count := plural(len(m.aliases))
 	if len(m.query) > 0 {
 		count = strconv.Itoa(len(v)) + "/" + count
 	}
-	head := pad("   NAME", nw+3) + "COMMAND"
-	b.row(t.Dim, pad(head, b.content()-width(count))+count)
-	rows := height - 1
+	m.titled(b, "YOUR ALIASES", count)
+	rows := height - 2
 	if m.selected < m.offset {
 		m.offset = m.selected
 	}
@@ -228,98 +267,89 @@ func (m *Model) listBody(b *builder, height int) {
 		m.offset = 0
 	}
 	if len(v) == 0 {
-		msg := " no aliases yet, press [a] to add one"
+		msg := "no aliases yet, press [a] to add one"
 		if len(m.query) > 0 {
-			msg = " nothing matches \"" + string(m.query) + "\""
+			msg = "nothing matches \"" + string(m.query) + "\""
 		}
 		b.row(t.Dim, msg)
-		rows--
+		b.fill(rows, 1)
+		return
+	}
+	nw := m.nameWidth()
+	numw := len(strconv.Itoa(len(m.aliases)))
+	if numw < 2 {
+		numw = 2
 	}
 	for i := 0; i < rows; i++ {
 		j := m.offset + i
 		if j >= len(v) {
-			b.row("", "")
+			b.blank()
 			continue
 		}
 		a := v[j]
-		line := pad(cut(a.Name, nw-1), nw) + cut(a.Command, b.content()-nw-3)
+		num := strconv.Itoa(j + 1)
+		num = strings.Repeat("0", numw-len(num)) + num
+		name := pad(cut(a.Name, nw-2), nw)
 		if j == m.selected {
-			b.row(t.Bright, " ▶ "+line)
+			b.segs(seg{t.Bright, "> " + num + "  " + name}, seg{t.Bright, a.Command})
 		} else {
-			b.row(t.Green, "   "+line)
+			b.segs(seg{t.Dim, "  " + num + "  "}, seg{t.Bright, name}, seg{t.Green, a.Command})
 		}
 	}
-}
-
-func (m *Model) boxed(b *builder, title string, lines []string) {
-	w := b.content() - 1
-	top := "┌─ " + title + " "
-	b.row(t.Bright, " "+top+strings.Repeat("─", max(0, w-width(top)-1))+"┐")
-	for _, l := range lines {
-		b.row(t.Green, " │"+pad(cut(l, w-3), w-2)+"│")
-	}
-	b.row(t.Bright, " └"+strings.Repeat("─", max(0, w-2))+"┘")
 }
 
 func (m *Model) formBody(b *builder, height int) {
 	f := m.form
 	title := map[formKind]string{formAdd: "ADD ALIAS", formEdit: "EDIT ALIAS", formRename: "RENAME ALIAS"}[f.kind]
-	w := b.content() - 1
-	b.row(t.Bright, " ┌─ "+title+" "+strings.Repeat("─", max(0, w-width(title)-5))+"┐")
+	m.titled(b, title, "")
 	used := 2
 	for i, fl := range f.fields {
-		label := "  " + pad(fl.label, 9)
-		marker := "▸ "
+		marker := "> "
 		if fl.readOnly {
-			marker = "· "
+			marker = ": "
 		}
-		prefix := " │" + label + marker
-		avail := w - width(prefix)
+		prefix := pad(fl.label, 9) + marker
+		avail := b.w - width(prefix)
 		text, cpos := fl.window(avail)
-		color := t.Green
-		if i == f.focus {
-			color = t.Bright
+		switch {
+		case fl.readOnly:
+			b.segs(seg{t.Dim, prefix + cut(fl.String(), avail)})
+		case i == f.focus:
 			b.cursorAt(width(prefix) + cpos)
+			b.segs(seg{t.Bright, prefix}, seg{t.Bright, text})
+		default:
+			b.segs(seg{t.Green, prefix}, seg{t.Green, text})
 		}
-		if fl.readOnly {
-			color = t.Dim
-			text = cut(fl.String(), avail)
-		}
-		b.row(color, prefix+pad(text, avail)+"│")
 		used++
 	}
-	b.row(t.Bright, " └"+strings.Repeat("─", max(0, w-2))+"┘")
-	hints := []string{"", "  name: letters, digits and _ - . @ + : , % ^", "  command: any single line, stored as typed"}
-	for _, h := range hints {
+	for _, h := range []string{"", "name: letters, digits and _ - . @ + : , % ^", "command: any single line, stored as typed"} {
 		if used >= height {
 			break
 		}
 		b.row(t.Dim, h)
 		used++
 	}
-	for ; used < height; used++ {
-		b.row("", "")
-	}
+	b.fill(height, used)
 }
 
 func (m *Model) confirmBody(b *builder, height int) {
 	a, _ := m.current()
-	m.boxed(b, "DELETE ALIAS", []string{"  " + a.Name + "  ──▶  " + a.Command, "", "  Delete this alias? [y/N]"})
-	for used := 5; used < height; used++ {
-		b.row("", "")
-	}
+	m.titled(b, "DELETE ALIAS", "")
+	b.segs(seg{t.Bright, a.Name}, seg{t.Dim, "  ->  "}, seg{t.Green, a.Command})
+	b.blank()
+	b.row(t.Bright, "Delete this alias? [y/N]")
+	b.fill(height, 5)
 }
 
 func (m *Model) setupBody(b *builder, height int) {
+	m.titled(b, "FIRST RUN // BASH INTEGRATION", "")
 	lines := []string{
-		" FIRST RUN // BASH INTEGRATION",
+		"Enable Bash integration?",
 		"",
-		" Enable Bash integration?",
-		"",
-		" ▸ a marked block is added to ~/.bashrc",
-		" ▸ a backup of ~/.bashrc is saved first",
-		" ▸ aliases appear in open Bash sessions on the next prompt",
-		" ▸ without it aliases are stored but not loaded into Bash",
+		"> a marked block is added to ~/.bashrc",
+		"> a backup of ~/.bashrc is saved first",
+		"> aliases appear in open Bash sessions on the next prompt",
+		"> without it aliases are stored but not loaded into Bash",
 	}
 	for i, l := range lines {
 		c := t.Green
@@ -328,61 +358,56 @@ func (m *Model) setupBody(b *builder, height int) {
 		}
 		b.row(c, l)
 	}
-	for used := len(lines); used < height; used++ {
-		b.row("", "")
-	}
+	b.fill(height, len(lines)+2)
 }
 
 func (m *Model) infoBody(b *builder, height int) {
 	used := 0
 	for _, l := range m.info {
-		for _, w := range wrap(l, b.content()-2) {
-			c := t.Green
-			if strings.HasPrefix(l, "✖") {
-				c = t.Red
-			}
-			b.row(c, " "+w)
+		c := t.Green
+		if strings.HasPrefix(l, "✖") {
+			c = t.Red
+		}
+		for _, w := range wrap(l, b.w) {
+			b.row(c, w)
 			used++
 		}
 	}
-	for ; used < height; used++ {
-		b.row("", "")
-	}
+	b.fill(height, used)
 }
 
 func (m *Model) promptRow(b *builder) {
 	switch m.mode {
 	case modeSearch:
-		text := prompt + "/" + string(m.query)
-		b.cursorAt(width(text))
-		b.row(t.Green, text)
+		b.cursorAt(width(prompt) + 1 + len(m.query))
+		b.segs(seg{t.Bright, prompt}, seg{t.Green, "/" + string(m.query)})
 	case modeForm:
-		b.row(t.Dim, prompt+"editing")
+		b.segs(seg{t.Dim, prompt + "editing"})
 	case modeInfo:
-		b.row(t.Green, prompt)
+		b.segs(seg{t.Bright, prompt})
 	default:
 		b.cursorAt(width(prompt))
-		b.row(t.Green, prompt)
+		b.segs(seg{t.Bright, prompt})
 	}
 }
 
 func (m *Model) keys() string {
 	switch m.mode {
 	case modeForm:
-		return " [tab] next  [enter] save  [esc] cancel"
+		return "[tab] next  [enter] save  [esc] cancel"
 	case modeConfirm:
-		return " [y] delete  [any] cancel"
+		return "[y] delete  [any] cancel"
 	case modeSetup:
-		return " [y] enable  [n] skip"
+		return "[y] enable  [n] skip"
 	case modeInfo:
-		return " [any key] continue"
+		return "[any key] continue"
 	case modeSearch:
-		return " type to filter  [enter] done  [esc] clear"
+		return "type to filter  [enter] done  [esc] clear"
 	}
 	if m.fatal != nil {
-		return " [q] quit"
+		return "[q] quit"
 	}
-	return " [a]dd [e]dit [r]ename [d]elete [/]search [q]uit"
+	return "[a] add  [e] edit  [r] rename  [d] delete  [/] search  [q] quit"
 }
 
 func wrap(s string, n int) []string {
@@ -391,9 +416,8 @@ func wrap(s string, n int) []string {
 	}
 	var out []string
 	for _, para := range strings.Split(s, "\n") {
-		words := strings.Fields(para)
 		line := ""
-		for _, w := range words {
+		for _, w := range strings.Fields(para) {
 			for width(w) > n {
 				r := []rune(w)
 				if line != "" {
@@ -403,11 +427,12 @@ func wrap(s string, n int) []string {
 				out = append(out, string(r[:n]))
 				w = string(r[n:])
 			}
-			if line == "" {
+			switch {
+			case line == "":
 				line = w
-			} else if width(line)+1+width(w) <= n {
+			case width(line)+1+width(w) <= n:
 				line += " " + w
-			} else {
+			default:
 				out = append(out, line)
 				line = w
 			}

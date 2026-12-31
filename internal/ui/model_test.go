@@ -141,7 +141,7 @@ func TestSearch(t *testing.T) {
 	if v := f.m.visible(); len(v) != 1 || v[0].Name != "gs" {
 		t.Fatal(v)
 	}
-	if !strings.Contains(f.screen(), "1/3 aliases") || !strings.Contains(f.screen(), "~$ /GIT") {
+	if !strings.Contains(f.screen(), "1/3 aliases") || !strings.Contains(f.screen(), "alias-manager > /GIT") {
 		t.Fatal(f.screen())
 	}
 	f.keys(term.KeyEnter, "d", "y")
